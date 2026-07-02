@@ -1,0 +1,86 @@
+# ============================================================================
+# sonde-qaqc-toolkit configuration
+# ----------------------------------------------------------------------------
+# Every QC threshold lives here so the science (the numbers) is separated
+# from the code (how the tests run). Edit this file to re-tune the pipeline
+# for a different station, instrument, or estuary — no code changes needed.
+# ============================================================================
+
+station:
+  code: "MAR-SONDE-01"
+  name: "Mission-Aransas NERR (synthetic training station)"
+  waterbody: "Copano / Aransas Bay estuary"
+  latitude: 28.1000
+  longitude: -97.0300
+  instrument: "YSI EXO2 multiparameter sonde (simulated)"
+  sample_interval_minutes: 15
+
+# Columns expected in the raw file. `timestamp_col` is parsed as the index.
+input:
+  timestamp_col: "datetime_utc"
+  # parameter column  ->  human label + units (used in reports/plots)
+  parameters:
+    temp_c:       { label: "Water temperature", units: "degC" }
+    sal_psu:      { label: "Salinity",          units: "PSU" }
+    do_mgl:       { label: "Dissolved oxygen",  units: "mg/L" }
+    ph:           { label: "pH",                units: "1" }
+    turb_ntu:     { label: "Turbidity",         units: "NTU" }
+    chl_ugl:      { label: "Chlorophyll",       units: "ug/L" }
+
+# ----------------------------------------------------------------------------
+# QC test thresholds, per parameter.
+#   sensor_range      -> outside = FAIL (physically impossible for the probe)
+#   operational_range -> outside = SUSPECT (possible, but unusual for this site)
+#   spike_suspect/fail-> deviation from the 2-neighbour average
+#   rate_suspect      -> max allowed change between consecutive samples
+# ----------------------------------------------------------------------------
+qc:
+  temp_c:
+    sensor_range:      [-5.0, 50.0]
+    operational_range: [0.0, 35.0]
+    spike_suspect: 2.0
+    spike_fail: 5.0
+    rate_suspect: 3.0
+  sal_psu:
+    sensor_range:      [0.0, 70.0]
+    operational_range: [0.0, 40.0]
+    spike_suspect: 3.0
+    spike_fail: 8.0
+    rate_suspect: 5.0
+  do_mgl:
+    sensor_range:      [0.0, 50.0]
+    operational_range: [0.0, 20.0]
+    spike_suspect: 3.0
+    spike_fail: 8.0
+    rate_suspect: 4.0
+  ph:
+    sensor_range:      [0.0, 14.0]
+    operational_range: [6.5, 9.0]
+    spike_suspect: 0.5
+    spike_fail: 1.5
+    rate_suspect: 1.0
+  turb_ntu:
+    sensor_range:      [0.0, 4000.0]
+    operational_range: [0.0, 1000.0]
+    spike_suspect: 50.0
+    spike_fail: 200.0
+    rate_suspect: 100.0
+  chl_ugl:
+    sensor_range:      [0.0, 1000.0]
+    operational_range: [0.0, 500.0]
+    spike_suspect: 40.0
+    spike_fail: 150.0
+    rate_suspect: 80.0
+
+# Flat-line (stuck sensor) test — applies to all parameters.
+flatline:
+  tolerance: 0.0001      # values within this are considered identical
+  suspect_count: 5       # N identical readings in a row -> SUSPECT
+  fail_count: 12         # N identical readings in a row -> FAIL
+
+# Gap test — flags stretches where the sonde stopped reporting.
+gap:
+  max_gap_minutes: 60    # a gap longer than this is logged as a data gap
+
+output:
+  dir: "output"

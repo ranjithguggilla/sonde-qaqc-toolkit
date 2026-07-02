@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sonde-qaqc-toolkit"
+version = "1.0.0"
+description = "QARTOD-style quality control for estuarine water-quality sonde data"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [
+    {name = "Ranjith Guggilla"},
+]
+keywords = [
+    "oceanography", "water-quality", "QARTOD", "QA-QC", "NERR", "SWMP",
+    "estuary", "sonde", "data-quality",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Atmospheric Science",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+dependencies = [
+    "click>=8.0",
+    "pyyaml>=6.0",
+    "pandas>=2.0",
+    "numpy>=1.24",
+    "matplotlib>=3.7",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "ruff>=0.4",
+    "pytest-cov>=4.0",
+]
+
+[project.scripts]
+sonde-qaqc = "sonde_qaqc.__main__:cli"
+
+[project.urls]
+Home = "https://github.com/ranjithguggilla/sonde-qaqc-toolkit"
+Repository = "https://github.com/ranjithguggilla/sonde-qaqc-toolkit"
+
+[tool.setuptools.packages.find]
+include = ["sonde_qaqc*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
