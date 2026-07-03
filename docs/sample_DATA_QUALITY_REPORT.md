@@ -1,10 +1,10 @@
-# Data Quality Report — BAY-SONDE-01
+# Data Quality Report - BAY-SONDE-01
 
 **Station:** Gulf Coast estuary (synthetic station)  
 **Waterbody:** coastal bay–estuary  
 **Instrument:** YSI EXO2 multiparameter sonde (simulated)  
 **Position:** 28.1, -97.03  
-**Record:** 2024-01-01 00:00:00+00:00 → 2024-12-31 23:45:00+00:00  
+**Record:** 2024-01-01 00:00:00+00:00 to 2024-12-31 23:45:00+00:00  
 **Sample interval:** 15 min  
 
 QC flags follow the IOOS QARTOD scheme (1=pass, 3=suspect, 4=fail, 9=missing), the same convention used by the NERR System-Wide Monitoring Program.
@@ -30,10 +30,10 @@ QC flags follow the IOOS QARTOD scheme (1=pass, 3=suspect, 4=fail, 9=missing), t
 
 Four QARTOD tests were applied to each parameter and rolled into a single primary flag (most-severe-wins):
 
-1. **Gross range** — values outside the sensor range are failed; values outside the site's operational range are marked suspect.
-2. **Spike** — deviation from the mean of the two neighbouring samples.
-3. **Rate of change** — change between consecutive samples.
-4. **Flat line** — a run of (near-)identical values, i.e. a stuck sensor.
+1. **Gross range** - values outside the sensor range are failed; values outside the site's operational range are marked suspect.
+2. **Spike** - deviation from the mean of the two neighbouring samples.
+3. **Rate of change** - change between consecutive samples.
+4. **Flat line** - a run of (near-)identical values, i.e. a stuck sensor.
 
 Values flagged **fail** are set to `NaN` in `cleaned_dataset.csv`; the full integer flags are preserved in `qc_flags.csv` for traceability.
 

@@ -2,119 +2,132 @@
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![QARTOD](https://img.shields.io/badge/QC-QARTOD-orange.svg)]()
 [![Tests](https://img.shields.io/badge/tests-8%20passing-brightgreen.svg)]()
 
-Automated **QARTOD-style quality control** for estuarine water-quality sonde
-data. Takes a raw multiparameter sonde file (temperature, salinity, dissolved
-oxygen, pH, turbidity, chlorophyll) and produces a **cleaned, QA/QC-flagged
-dataset**, a **data-quality report**, and diagnostic plots — using the same
-1 / 3 / 4 / 9 flag convention as the **NERR System-Wide Monitoring Program (SWMP)**.
+A small Python tool that checks water-quality sensor data for bad readings and
+cleans it up automatically.
 
-![DO time series](docs/screenshots/plot_do_timeseries.png)
+Sensors that sit in a bay for months (measuring temperature, salinity, oxygen,
+pH, turbidity, chlorophyll) record a value every 15 minutes. Over a year that is
+about 35,000 rows for a single station. Sensors get dirty, drift, freeze on one
+value, or briefly leave the water, and those bad readings are easy to miss in a
+spreadsheet but they ruin any analysis you do later. This tool finds them, marks
+them, and writes out a clean file plus a short report explaining what it found.
+
+I built it to learn how automated data quality control actually works on real
+environmental sensor data, using the flagging scheme (QARTOD) that ocean
+monitoring programs use.
+
+## What it looks like
+
+Dissolved oxygen over a year, with each point coloured by its quality flag.
+Green is good, yellow is questionable, red failed. The dashed line is the level
+below which the water is considered low on oxygen.
+
+![Dissolved oxygen over time](docs/screenshots/plot_do_timeseries.png)
+
+Turbidity for the same station, with the suspicious spikes highlighted.
 
 ![Turbidity with flagged points](docs/screenshots/plot_turbidity_flags.png)
 
-**Problem:** A season of 15-minute sonde readings is ~35,000 rows per station.
-Sensors foul, drift, get stuck, and briefly leave the water — producing bad
-values that are invisible in a spreadsheet and poisonous to any downstream
-analysis. Hand-checking is slow and inconsistent.
-
-**Solution:** This toolkit applies documented, configurable QC tests to every
-parameter, rolls them into one primary flag per reading, sets failed values to
-`NaN`, and writes a report an analyst (or a data repository) can trust — in one
-command.
-
-## Pipeline
-
-```
-raw_sonde.csv → load & coerce → QC tests (per parameter) → aggregate flags
-   → cleaned_dataset.csv + qc_flags.csv → DATA_QUALITY_REPORT.md + plots
-```
-
-| QC test | What it catches | Flag on failure |
-|---------|-----------------|-----------------|
-| **Gross range** | Physically impossible values (probe out of water, sensor fault) | FAIL outside sensor range; SUSPECT outside site range |
-| **Spike** | Single-point outliers (debris, electrical noise) | SUSPECT / FAIL by deviation from neighbours |
-| **Rate of change** | Implausibly fast jumps between samples | SUSPECT |
-| **Flat line** | A stuck sensor repeating one value | SUSPECT / FAIL by run length |
-| **Gap** | Stretches where the sonde stopped reporting | Logged in the report |
-
-Flag values follow **IOOS QARTOD**: `1 = pass`, `3 = suspect`, `4 = fail`,
-`9 = missing`.
-
-## Quick start
+## How to run it
 
 ```bash
-# Install
 pip install -e ".[dev]"
 
-# One command: generate sample data, run QC, write outputs
+# Do everything at once: make example data, run the checks, write the outputs
 ./run.sh
-
-# …or step by step
-python sample_data/generate_samples.py                       # make raw_sonde.csv
-sonde-qaqc -c config.yaml run    sample_data/raw_sonde.csv    # full pipeline
-sonde-qaqc -c config.yaml qc     sample_data/raw_sonde.csv    # flags + cleaned CSV only
-sonde-qaqc -c config.yaml report sample_data/raw_sonde.csv    # report + plots only
 ```
 
-## Outputs
-
-```
-output/
-├── cleaned_dataset.csv        # raw values, FAIL-flagged points set to NaN
-├── qc_flags.csv               # parallel table of integer QC flags (full traceability)
-├── DATA_QUALITY_REPORT.md     # flag summary per parameter + gap table + method
-├── qc_run_summary.json        # machine-readable run summary
-├── plot_do_timeseries.png     # DO over time, coloured by QC flag (+ hypoxia line)
-├── plot_temp_salinity.png     # temperature–salinity relationship
-└── plot_turbidity_flags.png   # turbidity with flagged points highlighted
-```
-
-See [`docs/sample_DATA_QUALITY_REPORT.md`](docs/sample_DATA_QUALITY_REPORT.md)
-for a real report produced from the bundled sample data.
-
-## Configuration
-
-All thresholds live in [`config.yaml`](config.yaml) — station metadata, per-parameter
-sensor/operational ranges, spike and rate limits, and flat-line/gap settings.
-Re-tuning the pipeline for a different station or instrument means editing
-numbers, not code.
-
-## Sample data
-
-`sample_data/generate_samples.py` builds a physically plausible year of
-15-minute data for a synthetic Gulf Coast estuary station (seasonal temperature,
-tidal salinity, diel dissolved oxygen) and injects **seven documented data
-problems** — out-of-range spikes, impossible salinity, a stuck DO sensor, a
-summer hypoxia event, pH drift, text tokens, and a two-day reporting gap — so
-you can verify the QC engine flags exactly what it should. *(Simulated data,
-modeled on NERR SWMP export structure; not real observations.)*
-
-## Testing
+You can also run the steps yourself:
 
 ```bash
-pytest -v            # 8 unit tests, one per QC rule
-ruff check .         # lint
+python sample_data/generate_samples.py                       # make an example file
+sonde-qaqc -c config.yaml run    sample_data/raw_sonde.csv   # run all checks
+sonde-qaqc -c config.yaml qc     sample_data/raw_sonde.csv   # just clean + flag
+sonde-qaqc -c config.yaml report sample_data/raw_sonde.csv   # just the report + plots
 ```
 
-## Requirements
+## What you get
 
-- Python 3.10+
-- pandas, numpy, matplotlib, pyyaml, click
+Everything lands in an `output/` folder:
 
-## Standards & references
+| File | What it is |
+|------|------------|
+| `cleaned_dataset.csv` | Your data with failed readings replaced by blanks, safe to use |
+| `qc_flags.csv` | The full quality flag for every reading, so nothing is hidden |
+| `DATA_QUALITY_REPORT.md` | A short summary: how many readings passed, were flagged, or went missing, plus any gaps in the record |
+| `qc_run_summary.json` | The same summary in a machine-readable form |
+| Three plots | Oxygen over time, temperature vs. salinity, and turbidity with flags |
 
-- **IOOS QARTOD** — Quality Assurance/Quality Control of Real-Time Oceanographic Data
-- **NERR CDMO / SWMP** — flag scheme and export structure
-- Designed to feed cleaned, flagged data into repository submission workflows
-  (see companion project `ocean-curation-pipeline-toolkit`).
+A real report from the example data is saved at
+[`docs/sample_DATA_QUALITY_REPORT.md`](docs/sample_DATA_QUALITY_REPORT.md).
+
+## The checks it runs
+
+Each reading gets one of five flags: pass, suspect, fail, missing, or
+not-evaluated. Five checks decide the flag:
+
+- **Range check.** Every reading has a sensor range (what the probe can
+  physically produce) and an operational range (what is normal for this site).
+  Outside the sensor range fails. Inside the sensor range but outside the normal
+  range is marked suspect.
+- **Spike check.** Compares a reading to its two neighbours. A single value that
+  jumps far away from both is a spike, usually from debris or noise.
+- **Rate-of-change check.** Flags a jump between two readings that is too big to
+  be real.
+- **Flat-line check.** Catches a sensor stuck on the same value for too long.
+  This one matters because a stuck value is often inside the normal range, so
+  the other checks miss it.
+- **Gap check.** Notes any stretch where the sensor stopped reporting.
+
+Failed values are blanked out in the clean file. Suspect values are kept, since
+a person should decide what to do with them. Full details are in
+[`docs/METHODS.md`](docs/METHODS.md).
+
+All the thresholds live in [`config.yaml`](config.yaml), so you can point this at
+a different station or instrument by editing numbers, no code changes needed.
+
+## The example data
+
+`sample_data/generate_samples.py` builds a realistic year of readings for one
+estuary station and deliberately breaks it in seven ways: out-of-range spikes,
+an impossible salinity value, a stuck oxygen sensor, a summer low-oxygen event,
+pH drift, stray text in a number column, and a two-day gap. Running the tool on
+it, all seven problems get caught, which is an easy way to see that the checks
+work. The data is simulated for testing, not real observations.
+
+## Project layout
+
+```
+sonde-qaqc-toolkit/
+├── sonde_qaqc/          # the code
+│   ├── flags.py         # the five flag values and how they combine
+│   ├── qc.py            # the five checks
+│   ├── io.py            # reading and writing files
+│   ├── report.py        # the report and plots
+│   └── __main__.py      # the command-line tool
+├── sample_data/         # the example-data generator
+├── tests/               # 8 tests, one per check
+├── config.yaml          # all the thresholds
+└── docs/                # methods write-up and a sample report
+```
+
+## Built with
+
+Python, pandas, NumPy, matplotlib. Tests with pytest.
+
+## Notes
+
+The thresholds here are fixed numbers. A natural next step is to make them vary
+by season. The spike check only looks at immediate neighbours, so a run of bad
+points in a row can slip through. These are automated screens, not a replacement
+for someone reviewing the flagged data.
 
 ## License
 
-MIT — see [LICENSE](LICENSE)
+MIT. See [LICENSE](LICENSE).
 
 ## Author
 
-**Ranjith Guggilla**
+Ranjith Guggilla

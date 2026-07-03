@@ -66,32 +66,32 @@ def inject_issues(df: pd.DataFrame) -> pd.DataFrame:
     df = df.copy()
     n = len(df)
 
-    # ISSUE 1 — Out-of-range spikes (biofouling / debris on the turbidity optic).
+    # ISSUE 1 - Out-of-range spikes (biofouling / debris on the turbidity optic).
     #   Expect: gross-range FAIL (turb > 1000 NTU operational) + spike FAIL.
     spike_idx = RNG.choice(n, size=15, replace=False)
     df.iloc[spike_idx, df.columns.get_loc("turb_ntu")] = RNG.uniform(1200, 2500, 15)
 
-    # ISSUE 2 — Impossible salinity values (probe out of water at low tide).
+    # ISSUE 2 - Impossible salinity values (probe out of water at low tide).
     #   Expect: gross-range FAIL (negative) or SUSPECT (> 40 PSU).
     df.iloc[RNG.choice(n, size=8, replace=False), df.columns.get_loc("sal_psu")] = -1.5
     df.iloc[RNG.choice(n, size=6, replace=False), df.columns.get_loc("sal_psu")] = 45.0
 
-    # ISSUE 3 — Flat line / stuck DO sensor for a 6-hour window (24 samples).
+    # ISSUE 3 - Flat line / stuck DO sensor for a 6-hour window (24 samples).
     #   Expect: flat-line FAIL.
     start = 4 * 24 * 100  # ~day 100
     df.iloc[start:start + 24, df.columns.get_loc("do_mgl")] = 6.42
 
-    # ISSUE 4 — Summer hypoxia event (real signal, should stay PASS but be
-    #   visible in the report as low DO). Not an error — tests domain literacy.
+    # ISSUE 4 - Summer hypoxia event (real signal, should stay PASS but be
+    #   visible in the report as low DO). Not an error - tests domain literacy.
     hyp = slice(4 * 24 * 210, 4 * 24 * 214)
     df.iloc[hyp, df.columns.get_loc("do_mgl")] = np.clip(
         df.iloc[hyp, df.columns.get_loc("do_mgl")].to_numpy() - 6.5, 0.3, None
     )
 
-    # ISSUE 5 — pH sensor drift then a single wild reading.
+    # ISSUE 5 - pH sensor drift then a single wild reading.
     df.iloc[RNG.choice(n, size=4, replace=False), df.columns.get_loc("ph")] = 13.2
 
-    # ISSUE 6 — Text tokens in a numeric column (instrument error string).
+    # ISSUE 6 - Text tokens in a numeric column (instrument error string).
     #   Expect: coerced to NaN on load -> MISSING.
     df["do_mgl"] = df["do_mgl"].astype(object)
     df.iloc[RNG.choice(n, size=10, replace=False), df.columns.get_loc("do_mgl")] = "ERR"
@@ -105,7 +105,7 @@ def main():
     clean = build_clean_signal(index)
     dirty = inject_issues(clean)
 
-    # ISSUE 7 — Reporting gap: drop ~2 days of records (sonde retrieved for
+    # ISSUE 7 - Reporting gap: drop ~2 days of records (sonde retrieved for
     #   calibration). Expect: gap test logs one multi-hour gap.
     gap = slice(4 * 24 * 305, 4 * 24 * 307)
     dirty = dirty.drop(dirty.index[gap])

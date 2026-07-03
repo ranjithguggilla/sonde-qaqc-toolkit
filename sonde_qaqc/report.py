@@ -49,13 +49,13 @@ def write_markdown_report(cfg, summary, gaps, out_dir: Path,
     station = cfg["station"]
 
     lines = [
-        f"# Data Quality Report — {station['code']}",
+        f"# Data Quality Report - {station['code']}",
         "",
         f"**Station:** {station['name']}  ",
         f"**Waterbody:** {station['waterbody']}  ",
         f"**Instrument:** {station['instrument']}  ",
         f"**Position:** {station['latitude']}, {station['longitude']}  ",
-        f"**Record:** {date_range[0]} → {date_range[1]}  ",
+        f"**Record:** {date_range[0]} to {date_range[1]}  ",
         f"**Sample interval:** {station['sample_interval_minutes']} min  ",
         "",
         "QC flags follow the IOOS QARTOD scheme "
@@ -94,11 +94,11 @@ def write_markdown_report(cfg, summary, gaps, out_dir: Path,
         "Four QARTOD tests were applied to each parameter and rolled into a "
         "single primary flag (most-severe-wins):",
         "",
-        "1. **Gross range** — values outside the sensor range are failed; "
+        "1. **Gross range** - values outside the sensor range are failed; "
         "values outside the site's operational range are marked suspect.",
-        "2. **Spike** — deviation from the mean of the two neighbouring samples.",
-        "3. **Rate of change** — change between consecutive samples.",
-        "4. **Flat line** — a run of (near-)identical values, i.e. a stuck sensor.",
+        "2. **Spike** - deviation from the mean of the two neighbouring samples.",
+        "3. **Rate of change** - change between consecutive samples.",
+        "4. **Flat line** - a run of (near-)identical values, i.e. a stuck sensor.",
         "",
         "Values flagged **fail** are set to `NaN` in `cleaned_dataset.csv`; "
         "the full integer flags are preserved in `qc_flags.csv` for traceability.",
@@ -139,7 +139,7 @@ def make_plots(df, aggregate, cfg, out_dir: Path) -> list[str]:
         plt.close(fig)
         saved.append(str(p))
 
-    # 2. Salinity vs. temperature scatter (T–S relationship).
+    # 2. Salinity vs. temperature scatter (T-S relationship).
     if {"sal_psu", "temp_c"}.issubset(df.columns):
         fig, ax = plt.subplots(figsize=(6, 5))
         ax.scatter(df["sal_psu"], df["temp_c"], s=6, alpha=0.4, color="#2a6f97")

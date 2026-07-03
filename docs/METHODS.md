@@ -1,4 +1,4 @@
-# Methods — sonde-qaqc-toolkit
+# Methods - sonde-qaqc-toolkit
 
 This document explains the quality-control logic in enough detail that the
 results are reproducible and defensible. The tests are a practical subset of
@@ -26,16 +26,16 @@ reports *missing*, the reading is missing.
 
 ### 2.1 Gross range
 Two nested ranges per parameter:
-- **Sensor range** — the physical limits of the probe. Outside → **fail**
+- **Sensor range** - the physical limits of the probe. Outside to **fail**
   (the value is impossible, e.g. negative salinity when the sonde is out of
   water at low tide).
-- **Operational range** — the values realistically expected at *this* site.
-  Outside sensor-but-inside → still fail; inside sensor but outside
-  operational → **suspect** (possible but unusual; worth a human look).
+- **Operational range** - the values realistically expected at *this* site.
+  Outside sensor-but-inside to still fail; inside sensor but outside
+  operational to **suspect** (possible but unusual; worth a human look).
 
 ### 2.2 Spike
 Compares each point to the mean of its two immediate neighbours. Large
-deviation → suspect or fail by threshold. Catches single-sample outliers from
+deviation to suspect or fail by threshold. Catches single-sample outliers from
 debris, bubbles, or electrical noise that fall *within* the gross range and so
 survive the range test. Series endpoints have no two neighbours and are
 *not evaluated*.
@@ -47,7 +47,7 @@ a sustained jump.
 
 ### 2.4 Flat line
 Tracks the run length of (near-)identical consecutive values. A long run means
-a stuck or frozen sensor — a failure mode range and spike tests miss entirely,
+a stuck or frozen sensor - a failure mode range and spike tests miss entirely,
 because a stuck value is usually perfectly in range. Suspect and fail
 thresholds are run-length counts.
 
@@ -58,17 +58,17 @@ reviewer knows where the record is incomplete.
 
 ## 3. From flags to a clean file
 
-- `qc_flags.csv` preserves the full integer flags for every parameter — nothing
+- `qc_flags.csv` preserves the full integer flags for every parameter - nothing
   is thrown away, so the QC is fully auditable.
 - `cleaned_dataset.csv` keeps the original values but overwrites anything
   flagged **fail** with `NaN`, so it is safe to hand directly to an analyst.
-  Suspect values are deliberately *kept* — the reviewer decides.
+  Suspect values are deliberately *kept* - the reviewer decides.
 
 ## 4. Tuning
 
 Every threshold is in `config.yaml`. Recommended workflow for a new station:
 1. Set sensor ranges from the manufacturer's spec sheet.
-2. Set operational ranges from historical percentiles at the site (e.g. 1st–99th).
+2. Set operational ranges from historical percentiles at the site (e.g. 1st-99th).
 3. Run once, inspect `DATA_QUALITY_REPORT.md`, adjust spike/rate limits so the
    flagged fraction matches expert judgement of the record.
 

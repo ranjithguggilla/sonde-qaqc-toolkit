@@ -38,9 +38,9 @@ def load_sonde_csv(path: str | Path, cfg: dict) -> pd.DataFrame:
         if param in df.columns:
             df[param] = pd.to_numeric(df[param], errors="coerce")
         else:
-            log.warning("Parameter '%s' not found in file — skipping.", param)
+            log.warning("Parameter '%s' not found in file - skipping.", param)
 
-    log.info("Loaded %d rows from %s (%s → %s)", len(df), path.name,
+    log.info("Loaded %d rows from %s (%s to %s)", len(df), path.name,
              df.index.min(), df.index.max())
     return df
 

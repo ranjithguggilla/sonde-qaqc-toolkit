@@ -7,11 +7,11 @@ breakdown used by the report layer.
 
 Implemented tests (a practical subset of the IOOS QARTOD water-quality
 manual):
-    * Gross range   — sensor range (FAIL) and operational range (SUSPECT)
-    * Spike         — deviation from the average of the two neighbours
-    * Rate of change— change between consecutive samples
-    * Flat line     — sensor stuck on one value for N samples
-    * Gap           — reporting gaps longer than a threshold (dataset-level)
+    * Gross range   - sensor range (FAIL) and operational range (SUSPECT)
+    * Spike         - deviation from the average of the two neighbours
+    * Rate of change- change between consecutive samples
+    * Flat line     - sensor stuck on one value for N samples
+    * Gap           - reporting gaps longer than a threshold (dataset-level)
 """
 
 from __future__ import annotations
