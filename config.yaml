@@ -7,9 +7,9 @@
 # ============================================================================
 
 station:
-  code: "MAR-SONDE-01"
-  name: "Mission-Aransas NERR (synthetic training station)"
-  waterbody: "Copano / Aransas Bay estuary"
+  code: "BAY-SONDE-01"
+  name: "Gulf Coast estuary (synthetic station)"
+  waterbody: "coastal bay–estuary"
   latitude: 28.1000
   longitude: -97.0300
   instrument: "YSI EXO2 multiparameter sonde (simulated)"

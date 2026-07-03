@@ -1,11 +1,10 @@
 """Generate a synthetic year of 15-minute sonde data for one estuary station.
 
-The signal is physically plausible for a Texas Gulf-coast estuary
-(Mission-Aransas): a seasonal temperature cycle, a tidal salinity
-oscillation, dissolved oxygen that drops at night and in summer, and
-event-driven turbidity/chlorophyll. On top of that we inject the exact
-data problems this toolkit is meant to catch, each documented below, so a
-reviewer can verify the QC engine flags them.
+The signal is physically plausible for a Gulf Coast estuary: a seasonal
+temperature cycle, a tidal salinity oscillation, dissolved oxygen that drops
+at night and in summer, and event-driven turbidity/chlorophyll. On top of that
+we inject the exact data problems this toolkit is meant to catch, each
+documented below, so a reviewer can verify the QC engine flags them.
 
 Run:
     python sample_data/generate_samples.py

@@ -1,7 +1,7 @@
-# Data Quality Report — MAR-SONDE-01
+# Data Quality Report — BAY-SONDE-01
 
-**Station:** Mission-Aransas NERR (synthetic training station)  
-**Waterbody:** Copano / Aransas Bay estuary  
+**Station:** Gulf Coast estuary (synthetic station)  
+**Waterbody:** coastal bay–estuary  
 **Instrument:** YSI EXO2 multiparameter sonde (simulated)  
 **Position:** 28.1, -97.03  
 **Record:** 2024-01-01 00:00:00+00:00 → 2024-12-31 23:45:00+00:00  

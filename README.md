@@ -85,7 +85,7 @@ numbers, not code.
 ## Sample data
 
 `sample_data/generate_samples.py` builds a physically plausible year of
-15-minute data for a synthetic Mission-Aransas station (seasonal temperature,
+15-minute data for a synthetic Gulf Coast estuary station (seasonal temperature,
 tidal salinity, diel dissolved oxygen) and injects **seven documented data
 problems** — out-of-range spikes, impossible salinity, a stuck DO sensor, a
 summer hypoxia event, pH drift, text tokens, and a two-day reporting gap — so
